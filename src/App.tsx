@@ -247,37 +247,28 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Compact OTP Box */}
-              <div
-                className="mt-5 rounded-[20px] border px-5 py-3.5 shadow-[0_2px_14px_rgba(44,33,35,0.03)] sm:px-7"
-                style={{
-                  backgroundColor: theme.cardBg,
-                  borderColor: theme.cardBorder,
-                }}
-              >
-                <div className="flex items-center gap-4">
-                  <label
-                    htmlFor="otp-input"
-                    className="shrink-0 text-sm font-bold tracking-wide"
-                    style={{ color: theme.textPrimary }}
-                  >
-                    OTP
-                  </label>
-                  <input
-                    id="otp-input"
-                    type="text"
-                    value={state.otp}
-                    maxLength={60}
-                    onChange={(e) => handleUpdateState({ otp: e.target.value })}
-                    placeholder="최애 조합을 적어보세요."
-                    className="min-w-0 flex-1 rounded-xl border px-3.5 py-2 text-sm outline-none transition-colors placeholder:text-current placeholder:opacity-38 focus:ring-1 focus:ring-[#AE6D75]/50"
-                    style={{
-                      backgroundColor: theme.commentBg,
-                      borderColor: theme.commentBorder,
-                      color: theme.textPrimary,
-                    }}
-                  />
-                </div>
+              {/* Separated Emphasized OTP Row */}
+              <div className="mt-5 flex items-stretch gap-3">
+                <label
+                  htmlFor="otp-input"
+                  className="flex shrink-0 items-center justify-center rounded-2xl bg-[#7A4950] px-5 text-sm font-bold tracking-wider text-white shadow-[0_2px_12px_rgba(44,33,35,0.06)]"
+                >
+                  OTP
+                </label>
+                <input
+                  id="otp-input"
+                  type="text"
+                  value={state.otp}
+                  maxLength={60}
+                  onChange={(e) => handleUpdateState({ otp: e.target.value })}
+                  placeholder="최애 조합을 적어보세요."
+                  className="min-w-0 flex-1 rounded-2xl border px-4 py-3 text-sm font-medium shadow-[0_2px_12px_rgba(44,33,35,0.03)] outline-none transition-colors placeholder:font-normal placeholder:text-current placeholder:opacity-38 focus:ring-1 focus:ring-[#AE6D75]/50"
+                  style={{
+                    backgroundColor: theme.cardBg,
+                    borderColor: theme.cardBorder,
+                    color: theme.textPrimary,
+                  }}
+                />
               </div>
             </div>
           </section>

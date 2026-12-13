@@ -115,7 +115,7 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
     (hasSubtitle ? 22 : 0) +
     (hasTitle || hasSubtitle ? 20 : 0);
 
-  const otpCardHeight = 68;
+  const otpCardHeight = 52;
 
   const measureCanvas = document.createElement('canvas');
   const mCtx = measureCanvas.getContext('2d');
@@ -440,62 +440,63 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
     cursorY += cardHeight + cardGap;
   });
 
-  // Compact OTP card at bottom
-  const otpCardY = cursorY;
+  // Separated emphasized OTP row at bottom
+  const otpRowY = cursorY;
+  const otpLabelBoxW = 78;
+  const otpGap = 12;
+  const otpInputBoxX = outerPadX + otpLabelBoxW + otpGap;
+  const otpInputBoxW = cardWidth - otpLabelBoxW - otpGap;
+
+  // Dark filled OTP label box with white text
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.045)';
-  ctx.shadowBlur = 16;
+  ctx.shadowColor = 'rgba(44, 33, 35, 0.08)';
+  ctx.shadowBlur = 12;
   ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 4;
-  drawRoundedRect(ctx, outerPadX, otpCardY, cardWidth, otpCardHeight, 20);
+  ctx.shadowOffsetY = 3;
+  drawRoundedRect(ctx, outerPadX, otpRowY, otpLabelBoxW, otpCardHeight, 16);
+  ctx.fillStyle = '#7A4950';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.font = `700 14px ${fontFamily}`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText('OTP', outerPadX + otpLabelBoxW / 2, otpRowY + otpCardHeight / 2 + 0.5);
+
+  // Separated OTP input card
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.04)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 3;
+  drawRoundedRect(ctx, otpInputBoxX, otpRowY, otpInputBoxW, otpCardHeight, 16);
   ctx.fillStyle = theme.cardBg;
   ctx.fill();
   ctx.restore();
 
   ctx.save();
-  drawRoundedRect(ctx, outerPadX, otpCardY, cardWidth, otpCardHeight, 20);
+  drawRoundedRect(ctx, otpInputBoxX, otpRowY, otpInputBoxW, otpCardHeight, 16);
   ctx.strokeStyle = theme.cardBorder;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.restore();
-
-  const otpInnerLeft = outerPadX + cardPadX;
-  const otpLabelWidth = 44;
-  const otpBoxX = otpInnerLeft + otpLabelWidth;
-  const otpBoxW = cardWidth - cardPadX * 2 - otpLabelWidth;
-  const otpBoxH = 38;
-  const otpBoxY = otpCardY + (otpCardHeight - otpBoxH) / 2;
-
-  ctx.font = `700 14px ${fontFamily}`;
-  ctx.fillStyle = theme.textPrimary;
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  ctx.fillText('OTP', otpInnerLeft, otpCardY + otpCardHeight / 2);
-
-  ctx.save();
-  drawRoundedRect(ctx, otpBoxX, otpBoxY, otpBoxW, otpBoxH, 12);
-  ctx.fillStyle = theme.commentBg;
-  ctx.fill();
-  ctx.strokeStyle = theme.commentBorder;
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
 
   const otpText = state.otp.trim();
   if (otpText.length > 0) {
-    ctx.font = `400 14px ${fontFamily}`;
+    ctx.font = `500 14px ${fontFamily}`;
     ctx.fillStyle = theme.textPrimary;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     let displayOtp = otpText;
-    const maxOtpWidth = otpBoxW - 28;
+    const maxOtpWidth = otpInputBoxW - 32;
     while (displayOtp.length > 1 && ctx.measureText(displayOtp).width > maxOtpWidth) {
       displayOtp = displayOtp.slice(0, -1);
     }
     if (displayOtp !== otpText) {
       displayOtp = displayOtp.slice(0, -1) + '…';
     }
-    ctx.fillText(displayOtp, otpBoxX + 14, otpCardY + otpCardHeight / 2 + 0.5);
+    ctx.fillText(displayOtp, otpInputBoxX + 16, otpRowY + otpCardHeight / 2 + 0.5);
   }
 
   return new Promise((resolve, reject) => {
