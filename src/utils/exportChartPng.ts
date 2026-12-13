@@ -98,24 +98,27 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
   const fontFamily =
     '"Plus Jakarta Sans", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, sans-serif';
 
-  const logicalWidth = 760;
+  const logicalWidth = 1080;
   const outerPadX = 36;
-  const outerPadTop = 34;
-  const outerPadBottom = 34;
-  const cardWidth = logicalWidth - outerPadX * 2;
-  const cardPadX = 28;
-  const cardPadY = 24;
-  const cardGap = 18;
+  const outerPadTop = 36;
+  const outerPadBottom = 36;
+  const colGap = 20;
+  const contentWidth = logicalWidth - outerPadX * 2;
+  const cardWidth = (contentWidth - colGap) / 2;
+  const cardPadX = 24;
+  const cardPadY = 22;
+  const cardGap = 16;
   const commentInnerWidth = cardWidth - cardPadX * 2 - 32;
 
   const hasTitle = state.title.trim().length > 0;
   const hasSubtitle = state.subtitle.trim().length > 0;
   const headerHeight =
-    (hasTitle ? 32 : 0) +
+    (hasTitle ? 34 : 0) +
     (hasSubtitle ? 22 : 0) +
     (hasTitle || hasSubtitle ? 20 : 0);
 
-  const otpCardHeight = 52;
+  const otpCardHeight = 54;
+  const otpTopGap = 18;
 
   const measureCanvas = document.createElement('canvas');
   const mCtx = measureCanvas.getContext('2d');
@@ -124,27 +127,28 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
   }
   mCtx.font = `400 14px ${fontFamily}`;
 
-  const photoSize = 62;
+  const photoSize = 58;
 
-  const cardLayouts = state.members.map((member) => {
+  const cardLayouts = state.members.map((member, index) => {
     const wrappedComment = wrapText(
       mCtx,
       member.comment,
       commentInnerWidth,
-      3
+      4
     );
     const lineCount = Math.max(1, wrappedComment.length);
     const commentBoxHeight = Math.max(54, 24 + lineCount * 21);
     const cardHeight =
       cardPadY +
       photoSize +
-      20 + // gap to gauge
+      18 + // gap to gauge
       42 + // gauge row height
-      20 + // gap to comment box
+      18 + // gap to comment box
       commentBoxHeight +
       cardPadY;
 
     return {
+      index,
       member,
       wrappedComment,
       commentBoxHeight,
@@ -152,13 +156,27 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
     };
   });
 
-  const totalCardsHeight =
-    cardLayouts.reduce((acc, c) => acc + c.cardHeight, 0) +
-    cardGap * cardLayouts.length +
-    otpCardHeight;
+  const splitIndex = Math.ceil(cardLayouts.length / 2); // 4 on left, 3 on right
+  const leftLayouts = cardLayouts.slice(0, splitIndex);
+  const rightLayouts = cardLayouts.slice(splitIndex);
+
+  const calcColumnHeight = (layouts: typeof cardLayouts) =>
+    layouts.length === 0
+      ? 0
+      : layouts.reduce((acc, c) => acc + c.cardHeight, 0) +
+        cardGap * (layouts.length - 1);
+
+  const leftColumnHeight = calcColumnHeight(leftLayouts);
+  const rightColumnHeight = calcColumnHeight(rightLayouts);
+  const columnsHeight = Math.max(leftColumnHeight, rightColumnHeight);
 
   const logicalHeight =
-    outerPadTop + headerHeight + totalCardsHeight + outerPadBottom;
+    outerPadTop +
+    headerHeight +
+    columnsHeight +
+    otpTopGap +
+    otpCardHeight +
+    outerPadBottom;
 
   const scale = 2;
   const canvas = document.createElement('canvas');
@@ -192,12 +210,12 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
   // Centered Header
   if (hasTitle || hasSubtitle) {
     if (hasTitle) {
-      ctx.font = `700 22px ${fontFamily}`;
+      ctx.font = `700 24px ${fontFamily}`;
       ctx.fillStyle = theme.textPrimary;
       ctx.textBaseline = 'top';
       ctx.textAlign = 'center';
       ctx.fillText(state.title.trim(), logicalWidth / 2, cursorY);
-      cursorY += 32;
+      cursorY += 34;
     }
     if (hasSubtitle) {
       ctx.font = `400 13px ${fontFamily}`;
@@ -210,11 +228,14 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
     cursorY += 20;
   }
 
-  // 7 Cards
-  cardLayouts.forEach((layout, index) => {
-    const { member, wrappedComment, commentBoxHeight, cardHeight } = layout;
-    const cardX = outerPadX;
-    const cardY = cursorY;
+  const columnsTopY = cursorY;
+
+  const drawMemberCard = (
+    layout: (typeof cardLayouts)[number],
+    cardX: number,
+    cardY: number
+  ) => {
+    const { index, member, wrappedComment, commentBoxHeight, cardHeight } = layout;
 
     // Subtle card shadow + card surface
     ctx.save();
@@ -281,11 +302,15 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
 
     // Member Name beside circular avatar
     const displayName = member.name.trim() || `멤버 ${index + 1}`;
+    const nameX = innerLeft + photoSize + 14;
+    const maxNameWidth = state.showNumbers
+      ? innerRight - nameX - 58
+      : innerRight - nameX;
     ctx.font = `700 18px ${fontFamily}`;
     ctx.fillStyle = member.name.trim() ? theme.textPrimary : theme.textMuted;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText(displayName, innerLeft + photoSize + 16, photoCy);
+    ctx.fillText(displayName, nameX, photoCy, Math.max(40, maxNameWidth));
 
     // Top-right 01 / 07 index
     if (state.showNumbers) {
@@ -303,10 +328,10 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
     }
 
     // Middle row: Gauge Slider flanked by left % and right %
-    const gaugeRowY = topRowY + photoSize + 20;
+    const gaugeRowY = topRowY + photoSize + 18;
     const gaugeCenterY = gaugeRowY + 21;
-    const flankWidth = 50;
-    const gapToTrack = 18;
+    const flankWidth = 48;
+    const gapToTrack = 14;
     const trackX = innerLeft + flankWidth + gapToTrack;
     const trackWidth = cardWidth - cardPadX * 2 - (flankWidth + gapToTrack) * 2;
     const trackH = 7;
@@ -325,7 +350,7 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
     ctx.fillText('left', leftCenterX, state.showPercentage ? gaugeRowY + 2 : gaugeCenterY - 6);
 
     if (state.showPercentage) {
-      ctx.font = `700 17px ${fontFamily}`;
+      ctx.font = `700 16px ${fontFamily}`;
       ctx.fillStyle = theme.textPrimary;
       ctx.textBaseline = 'top';
       ctx.fillText(`${leftPct}%`, leftCenterX, gaugeRowY + 18);
@@ -340,7 +365,7 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
     ctx.fillText('right', rightCenterX, state.showPercentage ? gaugeRowY + 2 : gaugeCenterY - 6);
 
     if (state.showPercentage) {
-      ctx.font = `700 17px ${fontFamily}`;
+      ctx.font = `700 16px ${fontFamily}`;
       ctx.fillStyle = theme.textPrimary;
       ctx.textBaseline = 'top';
       ctx.fillText(`${rightPct}%`, rightCenterX, gaugeRowY + 18);
@@ -387,7 +412,7 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
       ctx.stroke();
     }
 
-    // Original rounded-square double-dot thumb
+    // Original rounded-square single-dot thumb
     const thumbSize = 26;
     const thumbLeft = thumbX - thumbSize / 2;
     const thumbTop = gaugeCenterY - thumbSize / 2;
@@ -416,7 +441,7 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
     ctx.restore();
 
     // Bottom row: Rounded Comment Box
-    const commentY = gaugeRowY + 42 + 20;
+    const commentY = gaugeRowY + 42 + 18;
     const commentW = cardWidth - cardPadX * 2;
     ctx.save();
     drawRoundedRect(ctx, innerLeft, commentY, commentW, commentBoxHeight, 16);
@@ -436,16 +461,30 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
         ctx.fillText(line, innerLeft + 16, commentY + 15 + lineIdx * 21);
       });
     }
+  };
 
-    cursorY += cardHeight + cardGap;
+  // Left Column (first 4 members in order)
+  let leftY = columnsTopY;
+  const leftX = outerPadX;
+  leftLayouts.forEach((layout) => {
+    drawMemberCard(layout, leftX, leftY);
+    leftY += layout.cardHeight + cardGap;
   });
 
-  // Separated emphasized OTP row at bottom
-  const otpRowY = cursorY;
-  const otpLabelBoxW = 78;
+  // Right Column (remaining 3 members in order)
+  let rightY = columnsTopY;
+  const rightX = outerPadX + cardWidth + colGap;
+  rightLayouts.forEach((layout) => {
+    drawMemberCard(layout, rightX, rightY);
+    rightY += layout.cardHeight + cardGap;
+  });
+
+  // Separated emphasized OTP row spanning bottom width
+  const otpRowY = columnsTopY + columnsHeight + otpTopGap;
+  const otpLabelBoxW = 84;
   const otpGap = 12;
   const otpInputBoxX = outerPadX + otpLabelBoxW + otpGap;
-  const otpInputBoxW = cardWidth - otpLabelBoxW - otpGap;
+  const otpInputBoxW = contentWidth - otpLabelBoxW - otpGap;
 
   // Dark filled OTP label box with white text
   ctx.save();
