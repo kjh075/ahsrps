@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Download, Undo2 } from 'lucide-react';
+import { Check, Undo2 } from 'lucide-react';
 import { ControlSidebar } from './components/ControlSidebar';
 import { MemberRow } from './components/MemberRow';
 import {
@@ -76,8 +76,6 @@ export default function App() {
   const [toast, setToast] = useState<ToastState | null>(null);
   const previousSnapshotRef = useRef<ChartState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const editorRef = useRef<HTMLElement>(null);
-  const sidebarRef = useRef<HTMLDivElement>(null);
 
   const showToast = useCallback(
     (message: string, tone: 'neutral' | 'error' = 'neutral', canUndo = false) => {
@@ -212,10 +210,6 @@ export default function App() {
     }
   }, [isExporting, showToast, state]);
 
-  const scrollToSection = (ref: React.RefObject<HTMLElement | null>) => {
-    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
     <div
       className="min-h-screen transition-colors duration-200"
@@ -224,74 +218,11 @@ export default function App() {
         color: theme.textPrimary,
       }}
     >
-      {/* 3-Zone Top Bar */}
-      <header className="border-b border-[#ECE3E4] bg-white/90 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
-          <a
-            href="#editor"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection(editorRef);
-            }}
-            className="text-base font-bold tracking-tight text-[#2C2123] whitespace-nowrap shrink-0"
-          >
-            왼른 취향표 스튜디오
-          </a>
-
-          <nav
-            aria-label="작업 도구"
-            className="hidden items-center gap-6 text-xs font-medium text-[#725F62] md:flex"
-          >
-            <button
-              type="button"
-              onClick={() => scrollToSection(editorRef)}
-              className="cursor-pointer transition-colors hover:text-[#2C2123] whitespace-nowrap shrink-0"
-            >
-              7인 편집표
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection(sidebarRef)}
-              className="cursor-pointer transition-colors hover:text-[#2C2123] whitespace-nowrap shrink-0"
-            >
-              옵션 및 저장
-            </button>
-            <button
-              type="button"
-              onClick={handleCenterAll}
-              className="cursor-pointer transition-colors hover:text-[#2C2123] whitespace-nowrap shrink-0"
-            >
-              중앙 정렬
-            </button>
-            <button
-              type="button"
-              onClick={handleResetAll}
-              className="cursor-pointer transition-colors hover:text-[#2C2123] whitespace-nowrap shrink-0"
-            >
-              초기화
-            </button>
-          </nav>
-
-          <div className="shrink-0">
-            <button
-              type="button"
-              disabled={isExporting}
-              onClick={handleDownloadPng}
-              className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#8E575E] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#7A4950] disabled:cursor-wait disabled:opacity-60 whitespace-nowrap shrink-0"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>{isExporting ? '저장 중...' : '이미지 저장'}</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
       {/* Main Studio Workspace */}
-      <main className="mx-auto max-w-[1160px] px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1160px] px-4 py-8 sm:px-6 lg:px-8 sm:py-10">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_310px]">
-          {/* Focal Anchor: Centered Title/Subtitle + 7 Rounded Member Cards */}
+          {/* Focal Anchor: Fixed Title + 7 Rounded Member Cards + OTP */}
           <section
-            ref={editorRef}
             id="editor"
             aria-label="7인 씨피 왼른 취향표 편집기"
             className="flex flex-col items-center"
@@ -363,7 +294,7 @@ export default function App() {
           </section>
 
           {/* Right Studio Control Panel */}
-          <div ref={sidebarRef}>
+          <div>
             <ControlSidebar
               state={state}
               isExporting={isExporting}
