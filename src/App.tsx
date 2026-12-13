@@ -91,6 +91,10 @@ export default function App() {
   );
 
   useEffect(() => {
+    document.title = '웢페스 왼른 취향표';
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
