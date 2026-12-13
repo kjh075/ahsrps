@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, ImagePlus, X } from 'lucide-react';
+import { ImagePlus, X } from 'lucide-react';
 import { ChartTheme, GaugeStyle, MemberEntry } from '../types/chart';
 import { processAvatarFile } from '../utils/imageHelpers';
 import { GaugeBar } from './GaugeBar';
@@ -14,7 +14,6 @@ interface MemberRowProps {
   showPercentage: boolean;
   showCenterTick: boolean;
   onUpdate: (id: string, patch: Partial<MemberEntry>) => void;
-  onMove: (index: number, direction: -1 | 1) => void;
   onError: (message: string) => void;
 }
 
@@ -30,7 +29,6 @@ export const MemberRow: React.FC<MemberRowProps> = ({
   showPercentage,
   showCenterTick,
   onUpdate,
-  onMove,
   onError,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -77,7 +75,7 @@ export const MemberRow: React.FC<MemberRowProps> = ({
         borderColor: theme.cardBorder,
       }}
     >
-      {/* Top row: Circular profile photo + Name on left, 01 / 07 + reorder controls on right */}
+      {/* Top row: Circular profile photo + Name on left, 01 / 07 index on right */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <div className="relative h-16 w-16 shrink-0">
@@ -159,41 +157,14 @@ export const MemberRow: React.FC<MemberRowProps> = ({
           />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 focus-within:opacity-100 sm:flex">
-            <button
-              type="button"
-              disabled={index === 0}
-              onClick={() => onMove(index, -1)}
-              aria-label="위로 이동"
-              title="위로 이동"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-black/5 disabled:cursor-default disabled:opacity-20"
-              style={{ color: theme.textMuted }}
-            >
-              <ChevronUp className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              disabled={index === total - 1}
-              onClick={() => onMove(index, 1)}
-              aria-label="아래로 이동"
-              title="아래로 이동"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-black/5 disabled:cursor-default disabled:opacity-20"
-              style={{ color: theme.textMuted }}
-            >
-              <ChevronDown className="h-4 w-4" />
-            </button>
-          </div>
-
-          {showNumbers && (
-            <span
-              className="tabular-nums text-xs font-medium tracking-wide"
-              style={{ color: theme.textMuted }}
-            >
-              {formattedIndex}
-            </span>
-          )}
-        </div>
+        {showNumbers && (
+          <span
+            className="tabular-nums shrink-0 text-xs font-medium tracking-wide"
+            style={{ color: theme.textMuted }}
+          >
+            {formattedIndex}
+          </span>
+        )}
       </div>
 
       {/* Middle row: Gauge bar with left / right percentages */}

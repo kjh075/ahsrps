@@ -126,20 +126,6 @@ export default function App() {
     []
   );
 
-  const handleMoveMember = useCallback((index: number, direction: -1 | 1) => {
-    setState((prev) => {
-      const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= prev.members.length) {
-        return prev;
-      }
-      const nextMembers = [...prev.members];
-      const temp = nextMembers[index];
-      nextMembers[index] = nextMembers[targetIndex];
-      nextMembers[targetIndex] = temp;
-      return { ...prev, members: nextMembers };
-    });
-  }, []);
-
   const handleCenterAll = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -256,7 +242,6 @@ export default function App() {
                     showPercentage={state.showPercentage}
                     showCenterTick={state.showCenterTick}
                     onUpdate={handleUpdateMember}
-                    onMove={handleMoveMember}
                     onError={(msg) => showToast(msg, 'error')}
                   />
                 ))}
