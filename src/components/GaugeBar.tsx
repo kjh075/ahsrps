@@ -249,19 +249,19 @@ export const GaugeBar: React.FC<GaugeBarProps> = ({
           />
         )}
 
-        {/* Rounded-square double-dot thumb */}
+        {/* Original rounded-square single-dot thumb */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 flex h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[9px] border-[2.5px] shadow-sm transition-transform duration-150 group-hover:scale-110"
+          className="pointer-events-none absolute top-1/2 flex h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[9px] border-2 shadow-[0_2px_6px_rgba(0,0,0,0.10)] transition-transform duration-150 group-hover:scale-110"
           style={{
             left: `${clampedValue}%`,
             backgroundColor: theme.thumbBg,
             borderColor: theme.thumbBorder,
-            transform: isDragging ? 'scale(1.16)' : undefined,
+            transform: isDragging ? 'scale(1.15)' : undefined,
           }}
         >
           <span
-            className="h-2 w-2 rounded-full"
+            className="h-2.5 w-2.5 rounded-full"
             style={{ backgroundColor: theme.thumbIcon }}
           />
         </div>

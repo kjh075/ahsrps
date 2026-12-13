@@ -387,31 +387,31 @@ export async function renderChartToBlob(state: ChartState): Promise<Blob> {
       ctx.stroke();
     }
 
-    // Rounded-square double-dot thumb
+    // Original rounded-square double-dot thumb
     const thumbSize = 26;
-    const thumbXPos = thumbX - thumbSize / 2;
-    const thumbYPos = gaugeCenterY - thumbSize / 2;
+    const thumbLeft = thumbX - thumbSize / 2;
+    const thumbTop = gaugeCenterY - thumbSize / 2;
 
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
-    ctx.shadowBlur = 7;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.10)';
+    ctx.shadowBlur = 6;
     ctx.shadowOffsetY = 2;
-    drawRoundedRect(ctx, thumbXPos, thumbYPos, thumbSize, thumbSize, 9);
+    drawRoundedRect(ctx, thumbLeft, thumbTop, thumbSize, thumbSize, 9);
     ctx.fillStyle = theme.thumbBg;
     ctx.fill();
     ctx.restore();
 
     ctx.save();
-    drawRoundedRect(ctx, thumbXPos, thumbYPos, thumbSize, thumbSize, 9);
-    ctx.lineWidth = 2.5;
+    drawRoundedRect(ctx, thumbLeft, thumbTop, thumbSize, thumbSize, 9);
+    ctx.lineWidth = 2;
     ctx.strokeStyle = theme.thumbBorder;
     ctx.stroke();
     ctx.restore();
 
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(thumbX, gaugeCenterY, 4, 0, Math.PI * 2);
     ctx.fillStyle = theme.thumbIcon;
+    ctx.beginPath();
+    ctx.arc(thumbX, gaugeCenterY, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
