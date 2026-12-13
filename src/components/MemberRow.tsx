@@ -1,6 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
-import { ChartTheme, GaugeStyle, MemberEntry } from '../types/chart';
+import {
+  ChartTheme,
+  DEFAULT_MEMBER_NAMES,
+  GaugeStyle,
+  MemberEntry,
+} from '../types/chart';
 import { processAvatarFile } from '../utils/imageHelpers';
 import { GaugeBar } from './GaugeBar';
 
@@ -62,7 +67,7 @@ export const MemberRow: React.FC<MemberRowProps> = ({
     }
   };
 
-  const memberLabel = member.name.trim() || `멤버 ${index + 1}`;
+  const memberLabel = DEFAULT_MEMBER_NAMES[index] ?? (member.name.trim() || `멤버 ${index + 1}`);
   const formattedIndex = `${String(index + 1).padStart(2, '0')} / ${String(
     total
   ).padStart(2, '0')}`;
@@ -145,16 +150,12 @@ export const MemberRow: React.FC<MemberRowProps> = ({
             )}
           </div>
 
-          <input
-            type="text"
-            value={member.name}
-            maxLength={16}
-            onChange={(e) => onUpdate(member.id, { name: e.target.value })}
-            placeholder={`멤버 ${index + 1}`}
-            aria-label={`멤버 ${index + 1} 이름`}
-            className="min-w-0 flex-1 rounded-lg bg-transparent px-1.5 py-1 text-lg font-bold tracking-tight outline-none transition-colors placeholder:font-semibold placeholder:text-current placeholder:opacity-30 focus:ring-1 focus:ring-zinc-400/50 sm:text-xl"
+          <h2
+            className="min-w-0 flex-1 truncate px-1.5 py-1 text-lg font-bold tracking-tight sm:text-xl"
             style={{ color: theme.textPrimary }}
-          />
+          >
+            {memberLabel}
+          </h2>
         </div>
 
         {showNumbers && (

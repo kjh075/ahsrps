@@ -35,10 +35,7 @@ function loadInitialState(): ChartState {
           if (!saved || typeof saved !== 'object') return emptyMember;
           return {
             id: emptyMember.id,
-            name:
-              typeof saved.name === 'string' && saved.name.trim() !== ''
-                ? saved.name.slice(0, 16)
-                : emptyMember.name,
+            name: emptyMember.name,
             photoDataUrl:
               typeof saved.photoDataUrl === 'string' ? saved.photoDataUrl : null,
             value:
@@ -118,9 +115,12 @@ export default function App() {
 
   const handleUpdateMember = useCallback(
     (id: string, patch: Partial<MemberEntry>) => {
+      const { name: _ignoredName, ...safePatch } = patch;
       setState((prev) => ({
         ...prev,
-        members: prev.members.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+        members: prev.members.map((m) =>
+          m.id === id ? { ...m, ...safePatch } : m
+        ),
       }));
     },
     []
