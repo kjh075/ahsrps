@@ -214,7 +214,7 @@ export default function App() {
           {/* Focal Anchor: Fixed Title + 7 Rounded Member Cards + OTP */}
           <section
             id="editor"
-            aria-label="7인 씨피 왼른 취향표 편집기"
+            aria-label="웢페스 왼른 취향표 편집기"
             className="flex flex-col items-center"
           >
             <div className="font-chart w-full max-w-[740px]">
